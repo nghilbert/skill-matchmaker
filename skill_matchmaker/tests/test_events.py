@@ -7,7 +7,15 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from skill_matchmaker.models import CampusLocation, Event, Post, Skill, User
+from skill_matchmaker.models import (
+    CampusLocation,
+    Event,
+    EventRequest,
+    Post,
+    Skill,
+    User,
+    UserSkill,
+)
 
 
 class EventTestCase(TestCase):
@@ -159,3 +167,66 @@ class EventAdminTests(EventTestCase):
         response = self.client.get(reverse("admin:skill_matchmaker_campuslocation_changelist"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Milner Library")
+
+
+class CreateEventTests(EventTestCase):
+    def setUp(self):
+        super().setUp()
+        self.piano = Skill.objects.create(name="Piano", category="Music")
+        UserSkill.objects.create(
+            user=self.author, skill=self.skill, skill_type=UserSkill.SkillType.OFFERED
+        )
+        UserSkill.objects.create(
+            user=self.author, skill=self.piano, skill_type=UserSkill.SkillType.SOUGHT
+        )
+        self.url = reverse("create_event")
+        self.data = {
+            "title": "Guitar basics",
+            "content": "Bring a guitar if you have one.",
+            "starts_at": self.starts_at.strftime("%Y-%m-%dT%H:%M"),
+            "skill": self.skill.pk,
+            "location": self.location.pk,
+            "meeting_link": "",
+        }
+        self.client.force_login(self.author)
+
+    def test_form_offers_only_skills_the_user_teaches(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "<h1>New event</h1>", html=True)
+        self.assertContains(response, f'href="{reverse("home")}">Cancel</a>')
+        self.assertQuerySetEqual(response.context["form"].fields["skill"].queryset, [self.skill])
+
+    def test_creating_saves_event_and_opens_its_post_page(self):
+        response = self.client.post(self.url, self.data)
+        event = Event.objects.get()
+        self.assertRedirects(response, event.get_absolute_url())
+        self.assertEqual(event.author, self.author)
+        self.assertEqual(event.skill, self.skill)
+        self.assertEqual(event.location, self.location)
+
+    def test_rejects_skill_the_user_does_not_teach(self):
+        response = self.client.post(self.url, {**self.data, "skill": self.piano.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("skill", response.context["form"].errors)
+        self.assertFalse(Event.objects.exists())
+
+    def test_skill_in_link_is_preselected(self):
+        response = self.client.get(self.url, {"skill": self.skill.pk})
+        self.assertEqual(response.context["form"].initial["skill"], str(self.skill.pk))
+
+    def test_user_who_teaches_nothing_goes_to_skills_page(self):
+        learner = User.objects.create_user(email="learner@example.com")
+        self.client.force_login(learner)
+        self.assertRedirects(self.client.get(self.url), reverse("skills"))
+
+    def test_logged_out_user_goes_to_login(self):
+        self.client.logout()
+        response = self.client.get(self.url)
+        self.assertRedirects(response, f"{reverse('login')}?next={self.url}")
+
+    def test_event_request_link_opens_form_for_that_skill(self):
+        asker = User.objects.create_user(email="asker@example.com")
+        EventRequest.objects.create(requester=asker, host=self.author, skill=self.skill)
+        link = f"{self.url}?skill={self.skill.pk}"
+        self.assertContains(self.client.get(reverse("event_requests")), f'href="{link}"')
+        self.assertEqual(self.client.get(link).status_code, 200)
