@@ -1,0 +1,20 @@
+{% extends "skill_matchmaker/base.html" %}
+
+{% block title %}Recommended | Skill Matchmaker{% endblock %}
+
+{% block content %}
+    <h1>Recommended connections</h1>
+    <p><a href="{% url 'connections' %}">Back to connections</a></p>
+
+    {% if not has_skills %}
+        <p><a href="{% url 'skills' %}">Add a skill</a> you can teach or want to learn to find recommended connections.</p>
+    {% elif members %}
+        <ul>
+            {% for member in members %}
+                <li>{% include "skill_matchmaker/_member_link.html" with member=member only %}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No matching members yet.</p>
+    {% endif %}
+{% endblock %}

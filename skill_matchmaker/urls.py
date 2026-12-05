@@ -22,6 +22,7 @@ from .views.connections import (
     ConnectionsView,
     ConnectView,
     DenyConnectionView,
+    RecommendedConnectionsView,
 )
 from .views.event_requests import DismissEventRequestView, EventRequestsView
 from .views.events import EventUpdateView, RSVPView
@@ -44,6 +45,11 @@ urlpatterns = [
     path("members/<int:pk>/connect/", ConnectView.as_view(), name="connect"),
     path("members/<int:pk>/request-event/", RequestEventView.as_view(), name="request_event"),
     path("connections/", ConnectionsView.as_view(), name="connections"),
+    path(
+        "connections/recommended/",
+        RecommendedConnectionsView.as_view(),
+        name="recommended_connections",
+    ),
     path("search/", SearchView.as_view(), name="search"),
     path("search/members/", SearchMembersView.as_view(), name="search_members"),
     path("search/posts/", SearchPostsView.as_view(), name="search_posts"),

@@ -4,6 +4,7 @@
 
 {% block content %}
     <h1>Connections</h1>
+    <p><a href="{% url 'recommended_connections' %}">Recommended</a></p>
 
     <h2>Requests</h2>
     {% for connection in requests %}
