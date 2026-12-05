@@ -230,3 +230,13 @@ class CreateEventTests(EventTestCase):
         link = f"{self.url}?skill={self.skill.pk}"
         self.assertContains(self.client.get(reverse("event_requests")), f'href="{link}"')
         self.assertEqual(self.client.get(link).status_code, 200)
+
+    def test_nav_links_teachers_to_new_event(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, f'href="{self.url}">Event</a>')
+
+    def test_nav_links_others_to_skills_page(self):
+        self.client.force_login(User.objects.create_user(email="learner@example.com"))
+        response = self.client.get(reverse("home"))
+        self.assertNotContains(response, f'href="{self.url}"')
+        self.assertContains(response, f'href="{reverse("skills")}">Add a skill to host events</a>')
