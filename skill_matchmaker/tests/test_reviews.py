@@ -189,3 +189,51 @@ class ReputationTests(ReviewTestCase):
     def test_profile_with_no_reviews(self):
         self.client.force_login(self.guest)
         self.assertContains(self.client.get(self.profile_url), "No reviews yet")
+
+
+class CanBeReviewedByBasisPathTests(ReviewTestCase):
+    """Basis path tests for Event.can_be_reviewed_by (SRS 3.1.29 Submit Event Review)."""
+
+    # Basis path 1
+    def test_not_before_event_starts(self):
+        upcoming = self.make_event(starts_at=timezone.now() + timedelta(days=1))
+        RSVP.objects.create(event=upcoming, user=self.guest)
+        self.assertFalse(upcoming.can_be_reviewed_by(self.guest))
+
+    # Basis path 2
+    def test_not_without_rsvp(self):
+        self.assertFalse(self.event.can_be_reviewed_by(self.stranger))
+
+    # Basis path 3
+    def test_not_if_already_reviewed(self):
+        Review.objects.create(event=self.event, reviewer=self.guest, rating=4)
+        self.assertFalse(self.event.can_be_reviewed_by(self.guest))
+
+    # Basis path 4
+    def test_guest_can_review(self):
+        self.assertTrue(self.event.can_be_reviewed_by(self.guest))
+
+
+class ReviewEventViewBasisPathTests(ReviewTestCase):
+    """Basis path tests for ReviewEventView (SRS 3.1.29 Submit Event Review)."""
+
+    # Basis path 1
+    def test_stranger_cannot_review(self):
+        self.client.force_login(self.stranger)
+        response = self.client.post(self.review_url, {"rating": 5})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Review.objects.exists())
+
+    # Basis path 2
+    def test_invalid_review_is_not_saved(self):
+        self.client.force_login(self.guest)
+        response = self.client.post(self.review_url, {"comment": "No rating"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Review.objects.exists())
+
+    # Basis path 3
+    def test_valid_review_is_saved(self):
+        self.client.force_login(self.guest)
+        response = self.client.post(self.review_url, {"rating": 4})
+        self.assertRedirects(response, self.event_url)
+        self.assertTrue(Review.objects.filter(reviewer=self.guest, rating=4).exists())

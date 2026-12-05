@@ -138,3 +138,49 @@ class EventPageTests(RSVPTestCase):
         post = Post.objects.create(author=self.host, title="Not an event", content="Content")
         self.client.force_login(self.guest)
         self.assertNotContains(self.client.get(post.get_absolute_url()), "RSVPs")
+
+
+class RSVPToggleBasisPathTests(RSVPTestCase):
+    """Basis path tests for RSVP.toggle (SRS 3.1.23 RSVP to an Event)."""
+
+    def has_rsvp(self):
+        return RSVP.objects.filter(event=self.event, user=self.guest).exists()
+
+    # Basis path 1
+    def test_toggle_creates_rsvp(self):
+        RSVP.toggle(self.event, self.guest)
+        self.assertTrue(self.has_rsvp())
+
+    # Basis path 2
+    def test_toggle_cancels_rsvp(self):
+        RSVP.objects.create(event=self.event, user=self.guest)
+        RSVP.toggle(self.event, self.guest)
+        self.assertFalse(self.has_rsvp())
+
+
+class RSVPViewBasisPathTests(RSVPTestCase):
+    """Basis path tests for RSVPView (SRS 3.1.23 RSVP to an Event)."""
+
+    def has_rsvp(self):
+        return RSVP.objects.filter(event=self.event, user=self.guest).exists()
+
+    # Basis path 1
+    def test_host_cannot_rsvp(self):
+        self.client.force_login(self.host)
+        response = self.client.post(self.rsvp_url)
+        self.assertEqual(response.status_code, 403)
+
+    # Basis path 2
+    def test_guest_rsvps_before_start(self):
+        self.client.force_login(self.guest)
+        response = self.client.post(self.rsvp_url)
+        self.assertRedirects(response, self.event_url)
+        self.assertTrue(self.has_rsvp())
+
+    # Basis path 3
+    def test_guest_cannot_rsvp_after_start(self):
+        self.start_event()
+        self.client.force_login(self.guest)
+        response = self.client.post(self.rsvp_url)
+        self.assertRedirects(response, self.event_url)
+        self.assertFalse(self.has_rsvp())
