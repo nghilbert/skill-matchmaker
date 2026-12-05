@@ -60,6 +60,59 @@
         text-underline-offset: 0.25rem;
       }
 
+      .nav-new {
+        position: relative;
+      }
+
+      .nav-new summary {
+        color: #e7eef5;
+        cursor: pointer;
+        font-weight: 600;
+        list-style: none;
+      }
+
+      .nav-new summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .nav-new summary::after {
+        content: " \25BE";
+      }
+
+      .nav-new summary:hover {
+        color: #fff;
+      }
+
+      .nav-new summary:focus-visible {
+        border-radius: 0.2rem;
+        outline: 3px solid #f6c453;
+        outline-offset: 3px;
+      }
+
+      .nav-new-menu {
+        background: #fff;
+        border-radius: 0.4rem;
+        box-shadow: 0 4px 12px rgb(23 50 77 / 25%);
+        display: flex;
+        flex-direction: column;
+        left: 0;
+        padding: 0.4rem 0;
+        position: absolute;
+        top: calc(100% + 0.6rem);
+        z-index: 10;
+      }
+
+      .nav-actions .nav-new-menu a {
+        color: #17324d;
+        padding: 0.5rem 1rem;
+        white-space: nowrap;
+      }
+
+      .nav-actions .nav-new-menu a:hover {
+        background: #e7eef5;
+        text-decoration: none;
+      }
+
       .nav-user {
         border-left: 1px solid #71869a;
         color: #fff;
@@ -657,7 +710,17 @@
           <form class="nav-search" method="get" action="{% url 'search' %}" role="search">
             <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search" aria-label="Search" />
           </form>
-          <a href="{% url 'create_post' %}">+ New post</a>
+          <details class="nav-new">
+            <summary>+ New</summary>
+            <div class="nav-new-menu">
+              <a href="{% url 'create_post' %}">Post</a>
+              {% if user.skills.offered.exists %}
+                <a href="{% url 'create_event' %}">Event</a>
+              {% else %}
+                <a href="{% url 'skills' %}">Add a skill to host events</a>
+              {% endif %}
+            </div>
+          </details>
           <a href="{% url 'connections' %}">Connections</a>
           <a href="{% url 'event_requests' %}">Event requests</a>
           <a href="{% url 'account_settings' %}">Account</a>

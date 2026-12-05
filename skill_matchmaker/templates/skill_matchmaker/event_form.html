@@ -1,13 +1,18 @@
 {% extends "skill_matchmaker/base.html" %}
 
-{% block title %}Edit event | Skill Matchmaker{% endblock %}
+{% block title %}{% if object %}Edit event{% else %}New event{% endif %} | Skill Matchmaker{% endblock %}
 
 {% block content %}
-    <h1>Edit event</h1>
+    <h1>{% if object %}Edit event{% else %}New event{% endif %}</h1>
     <form class="event-form" method="post">
         {% csrf_token %}
         {{ form }}
-        <button type="submit">Save changes</button>
-        <a class="button" href="{{ event.get_absolute_url }}">Cancel</a>
+        {% if object %}
+            <button type="submit">Save changes</button>
+            <a class="button" href="{{ event.get_absolute_url }}">Cancel</a>
+        {% else %}
+            <button type="submit">Create event</button>
+            <a class="button" href="{% url 'home' %}">Cancel</a>
+        {% endif %}
     </form>
 {% endblock %}

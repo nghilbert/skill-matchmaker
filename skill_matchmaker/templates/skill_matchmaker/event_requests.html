@@ -13,8 +13,7 @@
                 asked you to host an event for <strong>{{ event_request.skill.name }}</strong>.
                 <time datetime="{{ event_request.created_at|date:'c' }}">{{ event_request.created_at|date:"F j, Y" }}</time>
             </p>
-            {# The event form comes from the create-event task, which adds /events/new/ #}
-            <a class="button" href="/events/new/?skill={{ event_request.skill.pk }}">Create event</a>
+            <a class="button" href="{% url 'create_event' %}?skill={{ event_request.skill.pk }}">Create event</a>
             <form method="post" action="{% url 'dismiss_event_request' event_request.pk %}">
                 {% csrf_token %}
                 <button type="submit">Dismiss</button>

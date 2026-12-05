@@ -25,7 +25,8 @@ class NavigationTests(TestCase):
         response = self.client.get(reverse("home"))
 
         self.assertContains(response, f'href="{reverse("home")}"')
-        self.assertContains(response, f'href="{reverse("create_post")}">+ New post</a>')
+        self.assertContains(response, "<summary>+ New</summary>", html=True)
+        self.assertContains(response, f'href="{reverse("create_post")}">Post</a>')
         self.assertContains(response, "Logged in as")
         self.assertContains(response, "person@example.com")
         self.assertContains(response, f'action="{reverse("logout")}"')
