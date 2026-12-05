@@ -10,41 +10,47 @@ from skill_matchmaker.models import Post, User
 
 
 class SearchByNameTests(TestCase):
-    """Basis path tests for UserManager.search_by_name (SRS 3.1.9 Search Members by Name)."""
+    """Basis path tests for UserManager.search_by_name.
+
+    The method is in skill_matchmaker/models/user.py. V(G) = 3, but the third path, which
+    skips the loop, can't run: text that isn't blank always has a word to loop over.
+    """
 
     def setUp(self):
-        self.jane = User.objects.create_user(
-            email="jane@ilstu.edu", first_name="Jane", last_name="Doe"
+        self.robert = User.objects.create_user(
+            email="ryoung@ilstu.edu", first_name="Robert", last_name="Young"
         )
-        self.john = User.objects.create_user(
-            email="john@ilstu.edu", first_name="John", last_name="Janeway"
-        )
+        User.objects.create_user(email="kyoung@ilstu.edu", first_name="Karen", last_name="Young")
         User.objects.create_user(
-            email="janet@ilstu.edu", first_name="Janet", last_name="Doe", is_active=False
+            email="ryoung2@ilstu.edu", first_name="Robert", last_name="Young", is_active=False
         )
 
     def assertMatches(self, text, expected):
         self.assertCountEqual(User.objects.search_by_name(text), expected)
 
-    # Basis path 1
     def test_blank_text_matches_nobody(self):
+        """Basis path 1: blank text returns before the loop."""
         self.assertMatches("   ", [])
 
-    # Basis path 2
-    def test_one_word_matches_first_or_last_name(self):
-        self.assertMatches("jAN", [self.jane, self.john])
-
-    # Basis path 3
-    def test_every_word_must_match(self):
-        self.assertMatches("doe jane", [self.jane])
+    def test_words_match_active_users_by_first_or_last_name(self):
+        """Basis path 2: the loop keeps users whose name contains each word."""
+        self.assertMatches("young rOB", [self.robert])
 
 
 class SearchViewTests(TestCase):
-    """Basis path tests for SearchView, which opens the first search tab with results."""
+    """Basis path tests for SearchView._first_tab_with_results (SRS 3.1.9 and 3.1.10).
+
+    The method is in skill_matchmaker/views/search.py. V(G) = 4, but the fourth path, which
+    skips the loop, can't run: _TABS always has two tabs to loop over.
+    """
 
     def setUp(self):
-        self.user = User.objects.create_user(email="me@ilstu.edu", first_name="Sam")
-        User.objects.create_user(email="ada@ilstu.edu", first_name="Ada", last_name="Lovelace")
+        self.user = User.objects.create_user(
+            email="ehughes@ilstu.edu", first_name="Emily", last_name="Hughes"
+        )
+        User.objects.create_user(
+            email="sjohnson@ilstu.edu", first_name="Steven", last_name="Johnson"
+        )
         Post.objects.create(author=self.user, title="Intro to Python", content="Basics")
         self.client.force_login(self.user)
 
@@ -52,14 +58,14 @@ class SearchViewTests(TestCase):
         response = self.client.get(reverse("search"), {"q": text})
         self.assertRedirects(response, f"{reverse(url_name)}?q={text}")
 
-    # Basis path 1
     def test_member_results_open_members(self):
-        self.assertOpens("ada", "search_members")
+        """Basis path 1: the members tab has results, so it opens."""
+        self.assertOpens("steven", "search_members")
 
-    # Basis path 2
     def test_only_post_results_open_posts(self):
+        """Basis path 2: only the posts tab has results, so it opens."""
         self.assertOpens("intro", "search_posts")
 
-    # Basis path 3
     def test_no_results_open_members(self):
+        """Basis path 3: no tab has results, so the first tab opens."""
         self.assertOpens("zzz", "search_members")
