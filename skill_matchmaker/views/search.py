@@ -3,7 +3,7 @@ from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import QuerySet
+from django.db.models import Avg, QuerySet
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -24,6 +24,9 @@ def _filter_params(request) -> dict[str, str]:
         filters["date"] = date
     if location:
         filters["location"] = location
+    reputation = request.GET.get("reputation")
+    if reputation in {"1", "2", "3", "4", "5"}:
+        filters["reputation"] = reputation
     return filters
 
 
@@ -47,11 +50,25 @@ class _MemberTab(_SearchTab):
     url_name = "search_members"
 
     def results(self, query: str, user, filters=None) -> QuerySet:
-        return (
+        filters = filters or {}
+        members = (
             User.objects.search_by_name(query)
-            .exclude(pk=user.pk)
-            .order_by("last_name", "first_name", "pk")
+            if query
+            else User.objects.filter(is_active=True)
         )
+        members = members.exclude(pk=user.pk)
+
+        skill_id = filters.get("skill")
+        if skill_id:
+            members = members.filter(skills__skill_id=skill_id)
+
+        reputation = filters.get("reputation")
+        if reputation:
+            members = members.annotate(
+                host_rating=Avg("posts__event__reviews__rating")
+            ).filter(host_rating__gte=int(reputation))
+
+        return members.distinct().order_by("last_name", "first_name", "pk")
 
 
 class _PostTab(_SearchTab):
@@ -104,9 +121,7 @@ class SearchResultsView(LoginRequiredMixin, ListView):
         return _filter_params(self.request)
 
     def get_queryset(self):
-        if isinstance(self.tab, _PostTab):
-            return self.tab.results(self.query, self.request.user, self.filters)
-        return self.tab.results(self.query, self.request.user)
+        return self.tab.results(self.query, self.request.user, self.filters)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -118,11 +133,7 @@ class SearchResultsView(LoginRequiredMixin, ListView):
             {
                 "label": tab.label,
                 "url": tab.url(self.query, self.filters),
-                "count": (
-                    tab.results(self.query, self.request.user, self.filters).count()
-                    if isinstance(tab, _PostTab)
-                    else tab.results(self.query, self.request.user).count()
-                ),
+                "count": tab.results(self.query, self.request.user, self.filters).count(),
                 "is_current": tab.url_name == self.tab.url_name,
             }
             for tab in _TABS
@@ -154,12 +165,7 @@ class SearchView(LoginRequiredMixin, View):
     def _first_tab_with_results(self, query: str, user, filters) -> _SearchTab:
         # Search for the first tab with results
         for tab in _TABS:
-            results = (
-                tab.results(query, user, filters)
-                if isinstance(tab, _PostTab)
-                else tab.results(query, user)
-            )
-            if results.exists():
+            if tab.results(query, user, filters).exists():
                 return tab
         # No tab has results, return the first tab
         return _TABS[0]
