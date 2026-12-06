@@ -7,6 +7,34 @@
 
     {% include "skill_matchmaker/_search_tabs.html" %}
 
+    <details class="post-filters">
+        <summary>Filter</summary>
+        <form method="get" action="{% url 'search_members' %}">
+            <input type="hidden" name="q" value="{{ query }}">
+
+            <label for="filter-skill">Skill</label>
+            <select id="filter-skill" name="skill">
+                <option value="">All skills</option>
+                {% for skill in skills %}
+                    <option value="{{ skill.pk }}"{% if filters.skill == skill.pk|stringformat:'s' %} selected{% endif %}>{{ skill.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="filter-reputation">Minimum host rating</label>
+            <select id="filter-reputation" name="reputation">
+                <option value="">Any rating</option>
+                <option value="1"{% if filters.reputation == '1' %} selected{% endif %}>1 star and up</option>
+                <option value="2"{% if filters.reputation == '2' %} selected{% endif %}>2 stars and up</option>
+                <option value="3"{% if filters.reputation == '3' %} selected{% endif %}>3 stars and up</option>
+                <option value="4"{% if filters.reputation == '4' %} selected{% endif %}>4 stars and up</option>
+                <option value="5"{% if filters.reputation == '5' %} selected{% endif %}>5 stars</option>
+            </select>
+
+            <button type="submit">Apply filters</button>
+            <a class="button" href="{% url 'search_members' %}?q={{ query|urlencode }}">Clear filters</a>
+        </form>
+    </details>
+
     {% for member in members %}
         <p>{% include "skill_matchmaker/_member_link.html" with member=member only %}</p>
     {% empty %}
@@ -16,11 +44,11 @@
     {% if is_paginated %}
         <p>
             {% if page_obj.has_previous %}
-                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+                <a href="?q={{ query|urlencode }}{% if filters.skill %}&amp;skill={{ filters.skill|urlencode }}{% endif %}{% if filters.reputation %}&amp;reputation={{ filters.reputation|urlencode }}{% endif %}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
             {% endif %}
             Page {{ page_obj.number }} of {{ paginator.num_pages }}
             {% if page_obj.has_next %}
-                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?q={{ query|urlencode }}{% if filters.skill %}&amp;skill={{ filters.skill|urlencode }}{% endif %}{% if filters.reputation %}&amp;reputation={{ filters.reputation|urlencode }}{% endif %}&amp;page={{ page_obj.next_page_number }}">Next</a>
             {% endif %}
         </p>
     {% endif %}
