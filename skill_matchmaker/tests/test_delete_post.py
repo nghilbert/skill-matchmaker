@@ -91,7 +91,7 @@ class DeletePostTests(TestCase):
 
         self.assertContains(
             response,
-            f'<a class="button post-detail-delete" href="{self.delete_url}">Delete page</a>',
+            f'<a class="button post-detail-delete" href="{self.delete_url}">Delete post</a>',
             html=True,
         )
 
