@@ -11,7 +11,7 @@
         <p>This verification link is invalid, expired, or already used.</p>
     {% endif %}
     <p>Enter your email to request another verification link.</p>
-    <form method="post" action="{% url 'resend_activation' %}">
+    <form class="page-form" method="post" action="{% url 'resend_activation' %}">
         {% csrf_token %}
         {{ form }}
         <button type="submit">Resend verification email</button>

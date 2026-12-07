@@ -5,7 +5,7 @@
 {% block content %}
     <h1>Sign up</h1>
     <p>Use your @ilstu.edu email to create an account.</p>
-    <form method="post">
+    <form class="page-form" method="post">
         {% csrf_token %}
         {{ form }}
         <button type="submit">Sign up</button>

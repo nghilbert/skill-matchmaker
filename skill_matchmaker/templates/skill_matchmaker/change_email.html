@@ -6,7 +6,7 @@
     <h1>Change email</h1>
     <p>Current email: {{ user.email }}</p>
     <p>We'll send a link to your new email. Your email changes when you click it.</p>
-    <form method="post">
+    <form class="page-form" method="post">
         {% csrf_token %}
         {{ form }}
         <button type="submit">Send confirmation link</button>
