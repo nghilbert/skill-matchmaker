@@ -84,7 +84,7 @@ class HomeViewTests(TestCase):
             ["Newer post", "Older post"],
         )
         self.assertContains(response, "person@example.com")
-        self.assertContains(response, date_format(now, "F j, Y"))
+        self.assertContains(response, date_format(timezone.localtime(now), "F j, Y"))
         self.assertContains(response, "Newest content")
         self.assertContains(response, "First line<br>Second line")
 
@@ -161,7 +161,9 @@ class PostDetailViewTests(TestCase):
         self.assertEqual(response.context["post"], self.post)
         self.assertContains(response, "A post title")
         self.assertContains(response, "person@example.com")
-        self.assertContains(response, date_format(self.post.created_at, "F j, Y"))
+        self.assertContains(
+            response, date_format(timezone.localtime(self.post.created_at), "F j, Y")
+        )
         self.assertContains(response, "First line<br>Second line")
 
     def test_logged_out_user_is_redirected_from_post_details(self):

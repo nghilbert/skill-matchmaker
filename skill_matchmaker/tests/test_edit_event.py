@@ -28,7 +28,9 @@ class EditEventTests(TestCase):
         self.data = {
             "title": "Piano basics",
             "content": "Learn a new song.",
-            "starts_at": (self.starts_at + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
+            "starts_at": timezone.localtime(self.starts_at + timedelta(days=1)).strftime(
+                "%Y-%m-%dT%H:%M"
+            ),
             "skill": self.other_skill.pk,
             "location": self.other_location.pk,
             "meeting_link": "https://example.com/piano",
@@ -43,8 +45,8 @@ class EditEventTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, "<h1>Edit event</h1>", html=True)
         self.assertContains(response, 'type="datetime-local"')
-        self.assertContains(response, self.starts_at.strftime("%Y-%m-%dT%H:%M"))
-        self.assertContains(response, "Enter the time in UTC.")
+        self.assertContains(response, timezone.localtime(self.starts_at).strftime("%Y-%m-%dT%H:%M"))
+        self.assertContains(response, f"Enter the time in {timezone.get_current_timezone_name()}.")
         self.assertContains(response, f'href="{self.event.get_absolute_url()}">Cancel</a>')
         form = response.context["form"]
         self.assertEqual(form.initial["title"], self.event.title)
@@ -74,7 +76,7 @@ class EditEventTests(TestCase):
         for value in ("Piano basics", "Learn a new song.", "Piano", "Schroeder Hall 130"):
             self.assertContains(response, value)
         self.assertContains(response, f'href="{self.data["meeting_link"]}"')
-        self.assertContains(response, self.event.starts_at.isoformat())
+        self.assertContains(response, timezone.localtime(self.event.starts_at).isoformat())
 
     def test_can_switch_between_online_and_campus_meetings(self):
         response = self.client.post(self.url, {**self.data, "location": ""})
