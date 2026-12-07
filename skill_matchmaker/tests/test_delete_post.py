@@ -1,5 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.formats import date_format
 
 from skill_matchmaker.models import Comment, Post, Reaction, User
@@ -35,8 +36,12 @@ class DeletePostTests(TestCase):
         self.assertContains(response, "Delete this post?")
         self.assertContains(response, "A post title")
         self.assertContains(response, "author@example.com")
-        self.assertContains(response, date_format(self.post.created_at, "F j, Y"))
-        self.assertContains(response, date_format(self.post.updated_at, "F j, Y"))
+        self.assertContains(
+            response, date_format(timezone.localtime(self.post.created_at), "F j, Y")
+        )
+        self.assertContains(
+            response, date_format(timezone.localtime(self.post.updated_at), "F j, Y")
+        )
         self.assertNotContains(response, "Post content")
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
         self.assertContains(
