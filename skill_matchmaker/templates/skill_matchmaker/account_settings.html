@@ -16,7 +16,7 @@
     {% endif %}
 
     {# multipart/form-data is required, or the uploaded picture is silently dropped #}
-    <form method="post" enctype="multipart/form-data">
+    <form class="page-form" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form }}
         <button type="submit">Save</button>

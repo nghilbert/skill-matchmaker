@@ -4,7 +4,7 @@
 
 {% block content %}
     <h1>{% if object %}Edit event{% else %}New event{% endif %}</h1>
-    <form class="event-form" method="post">
+    <form class="page-form" method="post">
         {% csrf_token %}
         {{ form }}
         {% if object %}

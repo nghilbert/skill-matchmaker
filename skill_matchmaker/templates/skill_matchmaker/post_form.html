@@ -4,7 +4,7 @@
 
 {% block content %}
     <h1>{% if object %}Edit post{% else %}New post{% endif %}</h1>
-    <form method="post">
+    <form class="page-form" method="post">
         {% csrf_token %}
         {{ form }}
         <button type="submit">{% if object %}Save changes{% else %}Create post{% endif %}</button>

@@ -1,8 +1,8 @@
 {# Base template for all of the app's pages. #}
-{# Base template:
-   provides the shared page layout and navigation for every app page.
-   Logged-out users see login and signup links; authenticated users see app
-   navigation and a POST logout button that ends the session and redirects to login. #}
+{# Base template: #}
+{# provides the shared page layout and navigation for every app page. #}
+{# Logged-out users see login and signup links; authenticated users see app #}
+{# navigation and a POST logout button that ends the session and redirects to login. #}
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -230,23 +230,23 @@
         padding: 2rem 1.5rem;
       }
 
-      .event-form {
+      .page-form {
         max-width: 40rem;
       }
 
-      .event-form > div {
+      .page-form > div {
         margin-bottom: 1rem;
       }
 
-      .event-form label {
+      .page-form > div > label {
         display: block;
         font-weight: 600;
         margin-bottom: 0.35rem;
       }
 
-      .event-form input,
-      .event-form select,
-      .event-form textarea {
+      .page-form input:not([type="checkbox"], [type="radio"]),
+      .page-form select,
+      .page-form textarea {
         box-sizing: border-box;
         width: 100%;
         border: 1px solid #71869a;
@@ -255,7 +255,7 @@
         font: inherit;
       }
 
-      .event-form .helptext {
+      .page-form .helptext {
         color: #365b79;
         margin-bottom: 0.35rem;
       }

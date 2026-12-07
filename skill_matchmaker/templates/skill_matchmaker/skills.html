@@ -16,7 +16,7 @@
     {% endfor %}
 
     <h2>Add a skill</h2>
-    <form method="post">
+    <form class="page-form" method="post">
         {% csrf_token %}
         {{ form }}
         <button type="submit">Add skill</button>

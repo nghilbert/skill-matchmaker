@@ -6,7 +6,7 @@
     {% elif can_review %}
         <h2 id="review-heading">Review the host</h2>
         <p>How was this event?</p>
-        <form method="post" action="{% url 'review_event' event.pk %}">
+        <form class="page-form" method="post" action="{% url 'review_event' event.pk %}">
             {% csrf_token %}
             {{ review_form }}
             <button type="submit">Submit review</button>

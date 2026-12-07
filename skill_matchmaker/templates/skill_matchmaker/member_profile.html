@@ -80,7 +80,7 @@
                 <section class="member-request-event" aria-labelledby="request-event-heading">
                     <h2 id="request-event-heading">Request event</h2>
                     <p>Ask {{ member_name }} to host an event for a skill they teach.</p>
-                    <form method="post" action="{% url 'request_event' member.pk %}">
+                    <form class="page-form" method="post" action="{% url 'request_event' member.pk %}">
                         {% csrf_token %}
                         {{ form }}
                         <button type="submit">Request event</button>

@@ -10,7 +10,7 @@
         <p>Deleting your account will permanently delete your reactions and skills. Your posts and comments will stay, but show "Deleted user" as their author.</p>
     </section>
 
-    <form class="delete-form" method="post">
+    <form class="delete-form page-form" method="post">
         {% csrf_token %}
         {{ form }}
         <div class="delete-actions">
