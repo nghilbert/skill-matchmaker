@@ -1,0 +1,50 @@
+{% extends "skill_matchmaker/base.html" %}
+
+{% block title %}Messages with {{ recipient.get_full_name|default:recipient.email }} | Skill Matchmaker{% endblock %}
+
+{% block content %}
+    <section class="conversation" aria-label="Conversation">
+        <header class="conversation-header">
+            <a class="button button-secondary conversation-back" href="{% url 'connections' %}">
+                &larr; Connections
+            </a>
+            <div class="conversation-recipient">
+                <div class="conversation-avatar" aria-hidden="true">
+                    {% if recipient.first_name %}{{ recipient.first_name|first|upper }}{% else %}{{ recipient.email|first|upper }}{% endif %}
+                </div>
+                <div>
+                    <h1>{{ recipient.get_full_name|default:recipient.email }}</h1>
+                    <p>Conversation</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="conversation-messages" aria-live="polite">
+            {% for message in messages %}
+                <article class="message-row{% if message.sender_id == user.pk %} message-row-mine{% endif %}">
+                    <p class="message-sender">
+                        {% if message.sender_id == user.pk %}You{% else %}{{ message.sender.get_full_name|default:message.sender.email }}{% endif %}
+                    </p>
+                    <div class="message-bubble">{{ message.content|linebreaksbr }}</div>
+                    <time class="message-time" datetime="{{ message.created_at|date:'c' }}">
+                        {{ message.created_at|date:"M j, Y, g:i A" }}
+                    </time>
+                </article>
+            {% empty %}
+                <p class="conversation-empty">No messages yet. Say hello to start the conversation.</p>
+            {% endfor %}
+        </div>
+
+        <div class="conversation-composer">
+            <form method="post" class="conversation-form">
+                {% csrf_token %}
+                <div class="conversation-input-wrap">
+                    <label for="{{ form.content.id_for_label }}">Write a message</label>
+                    {{ form.content }}
+                    {{ form.content.errors }}
+                </div>
+                <button type="submit">Send</button>
+            </form>
+        </div>
+    </section>
+{% endblock %}

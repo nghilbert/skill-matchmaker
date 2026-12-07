@@ -3,31 +3,40 @@
 {% block title %}Connections | Skill Matchmaker{% endblock %}
 
 {% block content %}
-    <h1>Connections</h1>
-    <p><a href="{% url 'recommended_connections' %}">Recommended</a></p>
+    <div class="connections-heading">
+        <h1>Connections</h1>
+        <a class="button button-secondary" href="{% url 'recommended_connections' %}">Recommended connections</a>
+    </div>
 
     <h2>Requests</h2>
     {% for connection in requests %}
-        <p>
-            {% include "skill_matchmaker/_member_link.html" with member=connection.from_user only %}
-            wants to connect.
-        </p>
-        <form method="post" action="{% url 'accept_connection' connection.pk %}">
-            {% csrf_token %}
-            <button type="submit">Accept</button>
-        </form>
-        <form method="post" action="{% url 'deny_connection' connection.pk %}">
-            {% csrf_token %}
-            <button type="submit">Deny</button>
-        </form>
+        <article class="connection-request">
+            <p class="connection-request-copy">
+                {% include "skill_matchmaker/_member_link.html" with member=connection.from_user only %}
+                wants to connect.
+            </p>
+            <div class="connection-request-actions">
+                <form method="post" action="{% url 'accept_connection' connection.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Accept</button>
+                </form>
+                <form method="post" action="{% url 'deny_connection' connection.pk %}">
+                    {% csrf_token %}
+                    <button class="button-danger" type="submit">Deny</button>
+                </form>
+            </div>
+        </article>
     {% empty %}
-        <p>No pending requests.</p>
+        <p class="connections-empty">No pending requests.</p>
     {% endfor %}
 
     <h2>Your connections</h2>
     {% for member in connected_users %}
-        <p>{% include "skill_matchmaker/_member_link.html" with member=member only %}</p>
+        <div class="connection-row">
+            {% include "skill_matchmaker/_member_link.html" with member=member only %}
+            <a class="button connection-message-button" href="{% url 'message_connection' member.pk %}">Message</a>
+        </div>
     {% empty %}
-        <p>No connections yet.</p>
+        <p class="connections-empty">No connections yet.</p>
     {% endfor %}
 {% endblock %}
