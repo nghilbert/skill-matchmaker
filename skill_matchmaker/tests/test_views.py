@@ -1,3 +1,8 @@
+# Navigation and home-page tests:
+# verify authentication state, login redirects, logout session handling,
+# and the shared navigation shown by the base template.
+# They prove that logged-out and logged-in navigation differ, POST logout
+# ends the session, and the home page is protected for authenticated users.
 from datetime import timedelta
 
 from django.test import TestCase
@@ -10,6 +15,7 @@ from skill_matchmaker.models import Comment, Post, User
 
 
 class NavigationTests(TestCase):
+    # These tests verify that the shared navigation changes with authentication state.
     def test_logged_out_navigation_is_shown_on_login_page(self):
         response = self.client.get(reverse("login"))
 
@@ -24,16 +30,19 @@ class NavigationTests(TestCase):
 
         response = self.client.get(reverse("home"))
 
+        # Logged-in navigation includes the user's identity and app links.
         self.assertContains(response, f'href="{reverse("home")}"')
         self.assertContains(response, "<summary>+ New</summary>", html=True)
         self.assertContains(response, f'href="{reverse("create_post")}">Post</a>')
         self.assertContains(response, "Logged in as")
         self.assertContains(response, "person@example.com")
+        # Logout is submitted by POST and includes CSRF protection.
         self.assertContains(response, f'action="{reverse("logout")}"')
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
         response = self.client.post(reverse("logout"))
 
+        # Logout removes the authentication session and redirects to login.
         self.assertRedirects(response, reverse("login"))
         self.assertNotIn("_auth_user_id", self.client.session)
 
@@ -127,6 +136,8 @@ class PostCreateViewTests(TestCase):
 
 
 class PostDetailViewTests(TestCase):
+    """Verify post detail access and navigation from the home feed."""
+
     def setUp(self):
         self.user = User.objects.create_user(
             email="person@example.com",

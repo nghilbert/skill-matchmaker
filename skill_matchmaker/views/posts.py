@@ -12,7 +12,7 @@ from ..models import Comment, Event, Post
 
 
 class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
-    """Shows a post with its comments and a form to add one."""
+    """Show a post, its discussion and reactions, plus event details when applicable."""
 
     model = Post
     form_class = CommentForm
@@ -133,6 +133,8 @@ class ReplyView(PostDetailView):
 
 
 class PostDeleteView(LoginRequiredMixin, DeleteView):
+    """Allow only the post author to confirm deletion of their post or event."""
+
     model = Post
     success_url = reverse_lazy("home")
 

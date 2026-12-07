@@ -10,7 +10,7 @@ from ..models import Connection, Message, User
 
 
 class MessageConnectionView(LoginRequiredMixin, FormMixin, DetailView):
-    """Shows and sends messages to an accepted connection."""
+    """Show the conversation and send messages only between accepted connections."""
 
     model = User
     context_object_name = "recipient"
@@ -22,6 +22,7 @@ class MessageConnectionView(LoginRequiredMixin, FormMixin, DetailView):
 
     def get_object(self, queryset=None):
         recipient = super().get_object(queryset)
+        # A user cannot message themselves or anyone without an accepted connection.
         if (
             recipient == self.request.user
             or not Connection.objects.accepted().between(self.request.user, recipient).exists()
@@ -31,6 +32,7 @@ class MessageConnectionView(LoginRequiredMixin, FormMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        # Combine both directions so the conversation displays incoming and outgoing messages.
         context["messages"] = (
             Message.objects.filter(
                 Q(sender=self.request.user, recipient=self.object)

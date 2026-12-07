@@ -3,7 +3,7 @@ from django.db import models
 
 
 class Message(models.Model):
-    """A message sent between two connected users."""
+    """A message exchanged between connected users, ordered for conversation display."""
 
     sender = models.ForeignKey(
         settings.AUTH_USER_MODEL,

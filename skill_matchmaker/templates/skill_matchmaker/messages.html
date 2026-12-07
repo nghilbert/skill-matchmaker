@@ -3,6 +3,7 @@
 {% block title %}Messages with {{ recipient.get_full_name|default:recipient.email }} | Skill Matchmaker{% endblock %}
 
 {% block content %}
+    {# Display both sides of the conversation; MessageConnectionView orders them oldest first. #}
     <section class="conversation" aria-label="Conversation">
         <header class="conversation-header">
             <a class="button button-secondary conversation-back" href="{% url 'connections' %}">

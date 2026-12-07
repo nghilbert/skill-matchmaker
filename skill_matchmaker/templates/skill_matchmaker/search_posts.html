@@ -7,6 +7,7 @@
 
     {% include "skill_matchmaker/_search_tabs.html" %}
 
+    {# Filter values are sent in the URL so they can be bookmarked and retained while paging. #}
     <details class="post-filters">
         <summary>Filter</summary>
         <form method="get" action="{% url 'search_posts' %}">

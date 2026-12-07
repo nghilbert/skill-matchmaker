@@ -1,3 +1,5 @@
+"""Authenticated search pages with shared query handling and tab-specific filters."""
+
 from abc import ABC, abstractmethod
 from datetime import timedelta
 from urllib.parse import urlencode
@@ -14,6 +16,7 @@ from ..models import CampusLocation, Post, Skill, User
 
 
 def _filter_params(request) -> dict[str, str]:
+    """Normalize filter keys and discard unsupported date and rating options."""
     skill = request.GET.get("skill") or request.GET.get("skill_id")
     date = request.GET.get("date") or request.GET.get("date_range")
     location = request.GET.get("location") or request.GET.get("location_id")
@@ -46,6 +49,8 @@ class _SearchTab(ABC):
 
 
 class _MemberTab(_SearchTab):
+    """Filter members by name, skills, and their average event-host rating."""
+
     label = "Members"
     url_name = "search_members"
 
@@ -64,6 +69,7 @@ class _MemberTab(_SearchTab):
 
         reputation = filters.get("reputation")
         if reputation:
+            # Compare the minimum against each member's average event rating.
             members = members.annotate(
                 host_rating=Avg("posts__event__reviews__rating")
             ).filter(host_rating__gte=int(reputation))
@@ -72,6 +78,8 @@ class _MemberTab(_SearchTab):
 
 
 class _PostTab(_SearchTab):
+    """Filter posts by title, the author's skills, date, and event location."""
+
     label = "Posts"
     url_name = "search_posts"
 
@@ -107,7 +115,7 @@ _TABS = (_MEMBERS, _POSTS)
 
 
 class SearchResultsView(LoginRequiredMixin, ListView):
-    """Lists one tab's results, 20 per page, under a tab bar that counts every tab."""
+    """List one tab's results and preserve the query and filters across both tabs."""
 
     tab: _SearchTab
     paginate_by = 20

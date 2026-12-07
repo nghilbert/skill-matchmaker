@@ -7,6 +7,7 @@
 
     {% include "skill_matchmaker/_search_tabs.html" %}
 
+    {# Keep member-filter selections in the URL so pagination and clearing remain predictable. #}
     <details class="post-filters">
         <summary>Filter</summary>
         <form method="get" action="{% url 'search_members' %}">

@@ -1,9 +1,14 @@
 {% extends "skill_matchmaker/base.html" %}
 
+{# Home page template:
+   displays the protected home page and lists the posts supplied by HomeView.
+   It extends the base template so the shared navigation appears on this page. #}
+{# This child template supplies only the page title and main content to the base template. #}
 {% block title %}Home | Skill Matchmaker{% endblock %}
 
 {% block content %}
     <h1>Home</h1>
+    {# ListView supplies posts in newest-first order based on the Post model's ordering. #}
     {% for post in posts %}
         <article class="post-card">
             <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>

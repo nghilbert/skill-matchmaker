@@ -11,6 +11,8 @@ from skill_matchmaker.models import Comment, Post, Reaction, Skill, User, UserSk
 
 
 class DeleteAccountTests(TestCase):
+    """Verify password confirmation, cleanup, and retained user-authored content."""
+
     password = "CampusPractice847!"
 
     def setUp(self):

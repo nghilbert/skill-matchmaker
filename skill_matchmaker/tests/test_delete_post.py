@@ -6,6 +6,8 @@ from skill_matchmaker.models import Comment, Post, Reaction, User
 
 
 class DeletePostTests(TestCase):
+    """Verify author-only confirmation and deletion of a post with related content."""
+
     def setUp(self):
         self.author = User.objects.create_user(email="author@example.com", password="test-pass")
         self.other_user = User.objects.create_user(email="other@example.com", password="test-pass")

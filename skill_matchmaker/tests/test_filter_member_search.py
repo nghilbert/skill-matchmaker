@@ -1,4 +1,4 @@
-"""Tests for SRS 3.1.25 Filter Member Search Results."""
+"""Verify that member-search filters use skills and minimum average ratings."""
 
 from datetime import timedelta
 

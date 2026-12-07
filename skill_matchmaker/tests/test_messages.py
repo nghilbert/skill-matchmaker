@@ -5,6 +5,8 @@ from skill_matchmaker.models import Connection, Message, User
 
 
 class MessageConnectionTests(TestCase):
+    """Verify conversation ordering, message ownership, and accepted-connection access."""
+
     def setUp(self):
         self.alice = User.objects.create_user(email="alice@example.com", password="test-password")
         self.bob = User.objects.create_user(email="bob@example.com", password="test-password")
