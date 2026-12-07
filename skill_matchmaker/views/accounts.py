@@ -27,6 +27,8 @@ class RegisterView(CreateView):
 
 
 class DeleteAccountView(LoginRequiredMixin, DeleteView):
+    """Confirm account deletion with the password of the currently logged-in user."""
+
     form_class = DeleteAccountForm
     template_name = "skill_matchmaker/account_confirm_delete.html"
     success_url = reverse_lazy("account_deleted")
@@ -40,5 +42,6 @@ class DeleteAccountView(LoginRequiredMixin, DeleteView):
         return kwargs
 
     def form_valid(self, form):
+        # End the session before removing the user record that authenticated it.
         logout(self.request)
         return super().form_valid(form)

@@ -1,4 +1,4 @@
-"""Tests for SRS 3.1.24 Filter Post Search Results."""
+"""Verify that post-search filters narrow results and can be cleared."""
 
 from datetime import timedelta
 

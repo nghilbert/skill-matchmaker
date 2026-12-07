@@ -1,3 +1,4 @@
+{# Show the post metadata before deletion; the destructive action requires a CSRF-protected POST. #}
 {% extends "skill_matchmaker/base.html" %}
 
 {% block title %}Delete {% if event %}event{% else %}post{% endif %} | Skill Matchmaker{% endblock %}

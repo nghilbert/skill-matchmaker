@@ -1,4 +1,8 @@
 {# Base template for all of the app's pages. #}
+{# Base template:
+   provides the shared page layout and navigation for every app page.
+   Logged-out users see login and signup links; authenticated users see app
+   navigation and a POST logout button that ends the session and redirects to login. #}
 {% load static %}
 <!doctype html>
 <html lang="en">
@@ -1042,8 +1046,10 @@
     </style>
   </head>
   <body>
+    {# This shared header is rendered by every page that extends the base template. #}
     <header class="site-header">
       <nav class="site-nav" aria-label="Main navigation">
+        {# Authenticated users see app navigation and their account actions. #}
         {% if user.is_authenticated %}
         <div class="nav-actions">
           <a class="site-brand" href="{% url 'home' %}">Skill Matchmaker</a>
@@ -1068,12 +1074,14 @@
             <span class="nav-user-label">Logged in as</span>
             {{ user.email }}
           </span>
+          {# POST is used for logout so Django can invalidate the session safely. #}
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}
             <button type="submit">Log out</button>
           </form>
         </div>
         {% else %}
+        {# Logged-out visitors get only login and registration navigation. #}
         <span class="site-brand">Skill Matchmaker</span>
         <div class="nav-actions">
           <a href="{% url 'login' %}">Log in</a>

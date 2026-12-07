@@ -10,6 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+# Authentication redirect settings:
+# successful login opens the home page, and logout returns users to the login page.
+# It supplies the login and logout redirect names that connect authentication
+# behavior with the rest of the Django application.
+
 import os
 from pathlib import Path
 
@@ -112,8 +117,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Send users to home page after login
+# After a successful login, Django redirects the user by this URL name.
 LOGIN_REDIRECT_URL = "home"
+
+# After the logout view ends the session, send the user back to the login page.
 LOGOUT_REDIRECT_URL = "login"
 
 

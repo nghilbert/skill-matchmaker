@@ -1,3 +1,5 @@
+# URL configuration:
+# map browser paths to Django views and give each route a reusable URL name.
 from django.contrib.auth.views import (
     LoginView,
     LogoutView,
@@ -41,11 +43,13 @@ from .views.reactions import CommentReactView, ReactView
 from .views.search import SearchMembersView, SearchPostsView, SearchView
 
 urlpatterns = [
+    # The root URL displays the authenticated user's home page.
     path("", HomeView.as_view(), name="home"),
     path("members/<int:pk>/", MemberProfileView.as_view(), name="member_profile"),
     path("members/<int:pk>/connect/", ConnectView.as_view(), name="connect"),
     path("members/<int:pk>/request-event/", RequestEventView.as_view(), name="request_event"),
     path("connections/", ConnectionsView.as_view(), name="connections"),
+    # Conversation access is checked in the view against an accepted connection.
     path(
         "connections/<int:pk>/messages/",
         MessageConnectionView.as_view(),
@@ -56,6 +60,7 @@ urlpatterns = [
         RecommendedConnectionsView.as_view(),
         name="recommended_connections",
     ),
+    # Search tabs share the same query and filter parameters.
     path("search/", SearchView.as_view(), name="search"),
     path("search/members/", SearchMembersView.as_view(), name="search_members"),
     path("search/posts/", SearchPostsView.as_view(), name="search_posts"),
@@ -68,6 +73,7 @@ urlpatterns = [
         name="dismiss_event_request",
     ),
     path("posts/new/", PostCreateView.as_view(), name="create_post"),
+    # The detail route supports reading a post and its discussion; deletion has a separate confirmation route.
     path("posts/<int:pk>/", PostDetailView.as_view(), name="post_detail"),
     path("posts/<int:pk>/delete/", PostDeleteView.as_view(), name="delete_post"),
     path("posts/<int:pk>/edit/", PostUpdateView.as_view(), name="edit_post"),
@@ -99,6 +105,7 @@ urlpatterns = [
         ),
         name="login",
     ),
+    # Django's LogoutView ends the session and only accepts POST requests.
     path("accounts/logout/", LogoutView.as_view(), name="logout"),
     path(
         "accounts/settings/",

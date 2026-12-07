@@ -4,7 +4,7 @@ from ..models import Message
 
 
 class MessageForm(ModelForm):
-    """Lets a user write a message to a connection."""
+    """Accept only the message content; sender and recipient come from the request."""
 
     class Meta:
         model = Message

@@ -40,6 +40,8 @@ class LoginForm(AuthenticationForm):
 
 
 class DeleteAccountForm(forms.Form):
+    """Require the account password before allowing permanent deletion."""
+
     password = forms.CharField(widget=forms.PasswordInput)
 
     def __init__(self, *args, user, **kwargs):

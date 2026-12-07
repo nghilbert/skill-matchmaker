@@ -30,6 +30,7 @@
         <p class="connections-empty">No pending requests.</p>
     {% endfor %}
 
+    {# Only accepted connections appear here, so each person can be messaged. #}
     <h2>Your connections</h2>
     {% for member in connected_users %}
         <div class="connection-row">
