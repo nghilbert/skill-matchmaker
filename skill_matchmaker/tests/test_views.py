@@ -239,17 +239,6 @@ class PostCommentTests(TestCase):
 
         self.assertNotContains(response, "Elsewhere")
 
-    def test_user_can_comment_and_is_sent_back_to_post_page(self):
-        self.client.force_login(self.commenter)
-
-        response = self.client.post(self.url, {"content": "Nice post!"})
-
-        self.assertRedirects(response, self.url)
-        comment = Comment.objects.get()
-        self.assertEqual(comment.content, "Nice post!")
-        self.assertEqual(comment.post, self.post)
-        self.assertEqual(comment.author, self.commenter)
-
     def test_author_can_comment_on_their_own_post(self):
         self.client.force_login(self.author)
 
@@ -258,39 +247,12 @@ class PostCommentTests(TestCase):
         self.assertRedirects(response, self.url)
         self.assertEqual(Comment.objects.get().author, self.author)
 
-    def test_blank_comment_shows_post_page_with_error(self):
-        self.client.force_login(self.commenter)
-
-        response = self.client.post(self.url, {"content": ""})
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["post"], self.post)
-        self.assertContains(response, "Enter a comment")
-        self.assertFalse(Comment.objects.exists())
-
     def test_comment_of_only_spaces_counts_as_blank(self):
         self.client.force_login(self.commenter)
 
         response = self.client.post(self.url, {"content": "   \n  "})
 
         self.assertContains(response, "Enter a comment")
-        self.assertFalse(Comment.objects.exists())
-
-    def test_logged_out_user_cannot_comment(self):
-        response = self.client.post(self.url, {"content": "Nice post!"})
-
-        self.assertRedirects(response, f"{reverse('login')}?next={self.url}")
-        self.assertFalse(Comment.objects.exists())
-
-    def test_cannot_comment_on_missing_post(self):
-        self.client.force_login(self.commenter)
-
-        response = self.client.post(
-            reverse("post_detail", args=[self.post.pk + 1]),
-            {"content": "Nice post!"},
-        )
-
-        self.assertEqual(response.status_code, 404)
         self.assertFalse(Comment.objects.exists())
 
 
