@@ -3,18 +3,34 @@
 {% block title %}Recommended | Skill Matchmaker{% endblock %}
 
 {% block content %}
-    <h1>Recommended connections</h1>
-    <p><a href="{% url 'connections' %}">Back to connections</a></p>
+    <section class="recommendations">
+        <header class="recommendations-heading">
+            <div>
+                <h1>Recommended connections</h1>
+                <p>People whose skills complement yours, ranked by shared connections.</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'connections' %}">&larr; Connections</a>
+        </header>
 
-    {% if not has_skills %}
-        <p><a href="{% url 'skills' %}">Add a skill</a> you can teach or want to learn to find recommended connections.</p>
-    {% elif members %}
-        <ul>
-            {% for member in members %}
-                <li>{% include "skill_matchmaker/_member_link.html" with member=member only %}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No matching members yet.</p>
-    {% endif %}
+        {% if not has_skills %}
+            <div class="recommendations-empty">
+                <p>Add a skill you can teach or want to learn to find people with complementary skills.</p>
+                <a class="button" href="{% url 'skills' %}">Add a skill</a>
+            </div>
+        {% elif members %}
+            <div class="recommendation-list">
+                {% for member in members %}
+                    <article class="recommendation-card">
+                        {% include "skill_matchmaker/_member_link.html" with member=member only %}
+                        <form method="post" action="{% url 'connect' member.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Connect</button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="recommendations-empty">No matching members yet. Try adding more skills to your profile.</p>
+        {% endif %}
+    </section>
 {% endblock %}

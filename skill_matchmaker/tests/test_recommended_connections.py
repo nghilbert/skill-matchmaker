@@ -29,7 +29,11 @@ class RecommendedConnectionsTests(TestCase):
     def test_member_without_skills_is_prompted_to_add_one(self):
         """Path 2: the member has no skills, so the page offers the Skills link."""
         response = self.client.get(self.url)
-        self.assertContains(response, f'<a href="{reverse("skills")}">Add a skill</a>', html=True)
+        self.assertContains(
+            response,
+            f'<a class="button" href="{reverse("skills")}">Add a skill</a>',
+            html=True,
+        )
         self.assertNotIn("members", response.context)
 
     def test_skills_without_matches_show_the_empty_result(self):
@@ -85,3 +89,14 @@ class RecommendedConnectionsTests(TestCase):
             list(response.context["members"]), [best, mutual, mutual_only_seeks, no_mutual]
         )
         self.assertContains(response, f'href="{best.get_absolute_url()}"')
+
+    def test_recommended_member_has_a_connect_button(self):
+        piano = Skill.objects.create(name="Piano", category="Music")
+        self.user.skills.create(skill=piano, skill_type=UserSkill.SkillType.SOUGHT)
+        member = User.objects.create_user("teacher@example.com")
+        member.skills.create(skill=piano, skill_type=UserSkill.SkillType.OFFERED)
+
+        response = self.client.get(self.url)
+
+        self.assertContains(response, f'action="{reverse("connect", args=[member.pk])}"')
+        self.assertContains(response, '<button type="submit">Connect</button>', html=True)

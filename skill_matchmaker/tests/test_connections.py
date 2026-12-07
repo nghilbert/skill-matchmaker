@@ -314,7 +314,12 @@ class ConnectionsViewTests(ConnectionTestCase):
         self.assertContains(response, '<button type="submit">Accept</button>', count=1, html=True)
         deny_url = reverse("deny_connection", args=[received.pk])
         self.assertContains(response, f'action="{deny_url}"')
-        self.assertContains(response, '<button type="submit">Deny</button>', count=1, html=True)
+        self.assertContains(
+            response,
+            '<button class="button-danger" type="submit">Deny</button>',
+            count=1,
+            html=True,
+        )
 
     def test_accepted_requests_are_not_listed_as_requests(self):
         Connection.objects.create(
